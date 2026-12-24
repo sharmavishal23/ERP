@@ -16,9 +16,13 @@ python manage.py load_demo
 python manage.py runserver
 ```
 
-Open http://127.0.0.1:8000 and sign in as `admin`, `manager`, `accounts` or `sales`. The password is `demo-pass-1`. Demo data is invented and loads only in development mode.
+Open http://127.0.0.1:8000 and sign in as `admin`, `manager`, `accounts` or `sales`. The password is `demo-pass-1`. Demo data is invented and loads only in development or demo mode.
 
 Run the tests with `python manage.py test --parallel`.
+
+## Put a free demo online
+
+See [docs/free-demo.md](docs/free-demo.md). It takes a few clicks on PythonAnywhere and is for made-up data only.
 
 ## How work flows
 
@@ -94,6 +98,6 @@ The **WhatsApp** button on the Renewals page opens WhatsApp with the message wri
 
 ## Before real use
 
-Set `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS` and `DJANGO_CSRF_TRUSTED_ORIGINS`, leave `DJANGO_DEBUG` unset, serve over HTTPS behind a proper web server, and move from SQLite to PostgreSQL with backups. None of this is set up yet.
+Set `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS` and `DJANGO_CSRF_TRUSTED_ORIGINS`, leave `DJANGO_DEBUG` unset, serve over HTTPS behind a proper web server, and move from SQLite to PostgreSQL with backups. The free demo does not do this, so it is not suitable for real clients.
 
 Not built yet: automatic SMS/WhatsApp messages, live insurer quotes, GST and TDS on commission, and accounting export.

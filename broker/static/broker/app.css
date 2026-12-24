@@ -2,6 +2,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
 a{color:var(--accent)}
+.demo{margin:0;padding:6px 24px;text-align:center;background:var(--warn);color:var(--on);font-weight:600}
 .top{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;padding:10px 24px;background:var(--card);border-bottom:1px solid var(--line)}
 .brand{font-weight:700;text-decoration:none;color:var(--ink)}
 nav{display:flex;flex-wrap:wrap;gap:4px 18px;flex:1}

@@ -8,6 +8,7 @@ from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
+from django.utils.crypto import get_random_string
 
 from broker import documents, groups, services
 from broker.models import (
@@ -23,20 +24,24 @@ from broker.models import (
     Seller,
 )
 
+READABLE = "abcdefghjkmnpqrstuvwxyz23456789"  # no look-alikes such as l and 1
+
 
 class Command(BaseCommand):
-    help = "Fill an empty development database with invented data."
+    help = "Fill an empty development or demo database with invented data."
 
     @transaction.atomic
     def handle(self, *args, **options):
-        if not settings.DEBUG:
-            raise CommandError("Demo data has known passwords. It only loads with DJANGO_DEBUG=1.")
+        if not settings.SAMPLE:
+            raise CommandError("Demo data only loads with DJANGO_DEBUG=1 or DJANGO_DEMO=1.")
         if Client.objects.exists() or User.objects.exists():
             raise CommandError("The database already has data.")
+        # The simple password is published in the README, so a public demo gets a random one.
+        password = "demo-pass-1" if settings.DEBUG else get_random_string(14, READABLE)
         call_command("setup_roles", stdout=self.stdout)
-        User.objects.create_superuser("admin", password="demo-pass-1")
+        User.objects.create_superuser("admin", password=password)
         for name in ("Sales", "Accounts", "Manager"):
-            user = User.objects.create_user(name.lower(), password="demo-pass-1",
+            user = User.objects.create_user(name.lower(), password=password,
                                             is_staff=name == "Manager")
             user.groups.add(Group.objects.get(name=name))
         sales = User.objects.get(username="sales")
@@ -122,4 +127,4 @@ class Command(BaseCommand):
                          b"3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 300 200]>>endobj\n"
                          b"trailer<</Root 1 0 R>>\n%%EOF", "demo-claim-form.pdf"), "application/pdf"),
         ], sales)
-        self.stdout.write("Demo users: admin, sales, accounts, manager. Password: demo-pass-1")
+        self.stdout.write(f"Demo users: admin, sales, accounts, manager. Password: {password}")

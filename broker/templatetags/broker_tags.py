@@ -1,6 +1,7 @@
 from decimal import ROUND_HALF_UP, Decimal
 
 from django import template
+from django.conf import settings
 
 from broker.services import is_finance, is_manager
 
@@ -35,3 +36,8 @@ def tone(value):
     if value in {"short", "clawback", "pending", "quoted", "survey", "upcoming", "sent", "draft"}:
         return "warn"
     return ""
+
+
+def demo(request):
+    """Context processor: tells every page whether this is the public demo."""
+    return {"is_demo": settings.DEMO}

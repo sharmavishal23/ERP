@@ -1,8 +1,10 @@
 {% load static broker_tags %}<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+{% if is_demo %}<meta name="robots" content="noindex">{% endif %}
 <title>{% block title %}{% endblock %} · Broker desk</title>
 <link rel="stylesheet" href="{% static 'broker/app.css' %}"></head>
 <body>
+{% if is_demo %}<p class="demo">Demo with made-up data. Don't enter real client details.</p>{% endif %}
 <header class="top"><a class="brand" href="{% url 'dashboard' %}">Broker desk</a>
 <nav aria-label="Main">
 {% with p=request.path %}

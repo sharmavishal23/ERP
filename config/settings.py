@@ -21,12 +21,24 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Development mode must be switched on explicitly: DJANGO_DEBUG=1
 DEBUG = os.environ.get("DJANGO_DEBUG") == "1"
+# A public demo: production security, but invented data and no emails sent. DJANGO_DEMO=1
+DEMO = os.environ.get("DJANGO_DEMO") == "1"
+SAMPLE = DEBUG or DEMO
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-only-key" if DEBUG else "")
 if not SECRET_KEY:
     raise ImproperlyConfigured("Set DJANGO_SECRET_KEY, or DJANGO_DEBUG=1 for local development.")
 ALLOWED_HOSTS = [h for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "").split(",") if h]
 CSRF_TRUSTED_ORIGINS = [o for o in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",") if o]
 SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = not DEBUG
+
+if not DEBUG:
+    # Django only logs errors in development by default. Write them to the server's error log.
+    LOGGING = {
+        "version": 1,
+        "disable_existing_loggers": False,
+        "handlers": {"stderr": {"class": "logging.StreamHandler"}},
+        "loggers": {"django": {"handlers": ["stderr"], "level": "WARNING"}},
+    }
 
 
 # Application definition
@@ -51,6 +63,8 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
+if not DEBUG:
+    MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")  # serves staticfiles/
 
 ROOT_URLCONF = "config.urls"
 
@@ -64,6 +78,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "broker.templatetags.broker_tags.demo",
             ],
         },
     },
@@ -125,18 +140,18 @@ MEDIA_ROOT = os.environ.get("DJANGO_MEDIA_ROOT", BASE_DIR / "private_files")
 FILE_UPLOAD_PERMISSIONS = 0o600
 
 # Shown to clients in renewal reminders.
-BROKERAGE_NAME = os.environ.get("BROKERAGE_NAME", "Demo Brokers" if DEBUG else "")
+BROKERAGE_NAME = os.environ.get("BROKERAGE_NAME", "Demo Brokers" if SAMPLE else "")
 BROKERAGE_PHONE = os.environ.get("BROKERAGE_PHONE", "")
 
-# Development prints emails to the terminal instead of sending them.
-EMAIL_BACKEND = f"django.core.mail.backends.{'console' if DEBUG else 'smtp'}.EmailBackend"
+# Development and the demo print emails instead of sending them.
+EMAIL_BACKEND = f"django.core.mail.backends.{'console' if SAMPLE else 'smtp'}.EmailBackend"
 EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
 EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
 EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = True
 EMAIL_TIMEOUT = 20
-DEFAULT_FROM_EMAIL = os.environ.get("EMAIL_FROM", "reminders@example.com" if DEBUG else "")
+DEFAULT_FROM_EMAIL = os.environ.get("EMAIL_FROM", "reminders@example.com" if SAMPLE else "")
 
 LOGIN_REDIRECT_URL = "dashboard"
 LOGOUT_REDIRECT_URL = "login"
