@@ -428,7 +428,7 @@ The system holds treaty terms, decides how much of each policy is ceded, calcula
 
 **Why**
 
-- Brokers are the largest general insurance channel, and there are 954 registered (IRDAI Annual Report 2024-25).
+- Brokers are the largest general insurance channel, and 771 held a valid licence at 31 March 2025 (IRDAI Annual Report 2024-25).
 - 302 brokers sponsor 14.8 lakh POSPs, which is hard to run on spreadsheets.
 - Their needs (CRM, POS, commission, finance) are close to a normal ERP. No reserving, actuarial or reinsurance is required for a direct broker.
 - Insurers already have established core suites to choose from, and replacing one is a long, high-risk sale.
