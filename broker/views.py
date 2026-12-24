@@ -65,6 +65,10 @@ def dashboard(request):
         ).select_related("client", "owner").order_by("follow_up_on")[:6],
         "open_leads": Lead.objects.filter(stage__in=[Lead.Stage.NEW, Lead.Stage.QUOTED]).count(),
     }
+    context["low_groups"] = [
+        p for p in Policy.objects.filter(cd_alert_below__isnull=False, end__gte=today)
+        .select_related("client") if p.cd_low and not p.cancelled_on
+    ]
     if services.is_finance(request.user):
         gaps = [p.commission_gap for p in Policy.objects.all()]
         context["commission_due"] = sum((g for g in gaps if g > 0), ZERO)

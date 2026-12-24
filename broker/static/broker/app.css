@@ -41,6 +41,7 @@ button.link{background:none;border:0;padding:0;color:var(--accent);text-decorati
 .actions{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
 .search,.inline{display:flex;gap:8px;margin-bottom:12px}.search{max-width:460px}.inline{margin:0}.inline input{min-width:140px}
 .filters{display:flex;gap:18px}
+.note.actions{margin-bottom:16px}
 .note{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 14px}.note.error{border-color:var(--bad);color:var(--bad)}
 .login main{max-width:380px;padding-top:12vh}
 @media(max-width:700px){.top{padding:10px 16px;justify-content:space-between}.top nav{order:3;flex-basis:100%}main{padding:16px}}

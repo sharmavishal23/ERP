@@ -27,10 +27,10 @@ def inr(value):
 @register.filter
 def tone(value):
     value = str(value).lower()
-    if value in {"active", "matched", "won", "settled", "paid", "approved"}:
+    if value in {"active", "matched", "won", "settled", "paid", "approved", "confirmed"}:
         return "good"
     if value in {"expired", "cancelled", "lost", "rejected", "unknown", "excess"}:
         return "bad"
-    if value in {"short", "clawback", "pending", "quoted", "survey", "upcoming"}:
+    if value in {"short", "clawback", "pending", "quoted", "survey", "upcoming", "sent", "draft"}:
         return "warn"
     return ""

@@ -1,6 +1,7 @@
 {% extends "broker/base.html" %}{% load broker_tags %}{% block title %}{{ policy }}{% endblock %}
 {% block body %}<div class="head"><h1>{{ policy }} <span class="tag {{ policy.status|tone }}">{{ policy.status }}</span></h1>
 <span class="actions"><a class="button" href="{% url 'claim_new' policy.pk %}">New claim</a>
+{% if policy.line == "group_health" %}<a href="{% url 'group' policy.pk %}">Members and deposit</a>{% endif %}
 {% if not policy.cancelled_on %}<a href="{% url 'endorse' policy.pk %}">Change or cancel</a>
 {% if not policy.renewed_by %}<form method="post" action="{% url 'renewal_start' policy.pk %}">{% csrf_token %}<button class="link">Renew</button></form>{% endif %}{% endif %}</span></div>
 <dl class="facts">

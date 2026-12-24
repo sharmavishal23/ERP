@@ -1,4 +1,5 @@
 from datetime import timedelta
+from decimal import Decimal
 
 from django.conf import settings
 from django.contrib.auth.models import Group, User
@@ -7,14 +8,16 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
-from broker import services
+from broker import groups, services
 from broker.models import (
+    CashEntry,
     Claim,
     Client,
     CommissionRule,
     Insurer,
     Lead,
     Line,
+    Policy,
     Quote,
     Seller,
 )
@@ -66,7 +69,7 @@ class Command(BaseCommand):
         car = policy("Ravi (demo)", "person", Line.MOTOR, insurers[0], "DG/M/1001", 850000, 18400, -340, asha)
         health = policy("Meena (demo)", "person", Line.HEALTH, insurers[2], "SH/H/2044", 1000000, 21500, -200, asha)
         policy("Demo Textiles", "company", Line.PROPERTY, insurers[1], "EA/F/0310", 25000000, 64000, -361)
-        policy("Demo Software", "company", Line.GROUP_HEALTH, insurers[2], "SH/G/0099", 50000000, 480000, -30)
+        group = policy("Demo Software", "company", Line.GROUP_HEALTH, insurers[2], "SH/G/0099", 50000000, 480000, -30)
 
         Claim.objects.create(policy=car, insurer_ref="CLM-501", loss_date=day(-3),
                              reported_at=now - timedelta(days=2), estimate=42000,
@@ -81,6 +84,28 @@ class Command(BaseCommand):
         services.import_statement(
             insurers[2], "SH-DEMO-1", today, b"policy_number,amount\nSH/H/2044,3000\n", accounts)
         services.create_payout(asha, accounts)
+
+        def changes(*rows):
+            text = "action,employee_id,name,relation,date_of_birth,effective_on\n" + "\n".join(rows)
+            return groups.upload_changes(group, text.encode(), sales)
+
+        opening = changes(*(
+            f"add,E{n:03},Demo {who} {n},{relation},{born},{group.start}"
+            for n in range(1, 13)
+            for who, relation, born in (("Employee", "self", "1988-04-12"),
+                                        ("Spouse", "spouse", "1990-09-03"))))
+        groups.mark_sent(opening, sales)
+        groups.confirm(opening, sales, insurer_ref="DEMO-0", premium_change=Decimal(0),
+                       gst_rate=Decimal(18))
+        CashEntry.objects.create(policy=group, kind="deposit", on=group.start, amount=40000,
+                                 reference="DEMO-UTR-1", recorded_by=accounts)
+        first = changes(f"add,E013,Demo Joiner,self,1995-01-20,{day(-10)}")
+        groups.mark_sent(first, sales)
+        groups.confirm(first, sales, insurer_ref="DEMO-1", premium_change=Decimal(18500),
+                       gst_rate=Decimal(18))
+        Policy.objects.filter(pk=group.pk).update(cd_alert_below=25000)
+        groups.mark_sent(changes(f"add,E014,Demo New Hire,self,1998-06-11,{day(0)}",
+                                 f"remove,E004,Demo Employee 4,self,,{day(6)}"), sales)
 
         client = Client.objects.create(name="Kiran (demo)", phone="00000 00000", city="Nagpur")
         lead = Lead.objects.create(client=client, line=Line.MOTOR, owner=sales, follow_up_on=today,

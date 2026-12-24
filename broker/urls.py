@@ -1,6 +1,6 @@
 from django.urls import path, re_path
 
-from . import views
+from . import group_views, views
 
 urlpatterns = [
     path("", views.dashboard, name="dashboard"),
@@ -19,6 +19,19 @@ urlpatterns = [
     path("policies/<int:pk>/renew/", views.renewal_start, name="renewal_start"),
     path("policies/<int:pk>/whatsapp/", views.renewal_whatsapp, name="renewal_whatsapp"),
     path("policies/<int:pk>/claim/", views.claim_new, name="claim_new"),
+    path("groups/", group_views.group_list, name="groups"),
+    path("groups/sample.csv", group_views.sample, name="group_sample"),
+    path("groups/<int:pk>/", group_views.group_detail, name="group"),
+    path("groups/<int:pk>/members.csv", group_views.members_csv, name="members_csv"),
+    path("groups/<int:pk>/upload/", group_views.upload, name="group_upload"),
+    path("groups/<int:pk>/copy/", group_views.copy_last_year, name="group_copy"),
+    path("groups/<int:pk>/compare/", group_views.compare, name="group_compare"),
+    path("groups/<int:pk>/deposit/", group_views.cash_new, name="cash_new"),
+    path("groups/<int:pk>/alert/", group_views.alert_edit, name="cash_alert"),
+    path("member-lists/<int:pk>/", group_views.list_detail, name="member_list"),
+    path("member-lists/<int:pk>/file.csv", group_views.list_csv, name="member_list_csv"),
+    path("member-lists/<int:pk>/sent/", group_views.list_sent, name="member_list_sent"),
+    path("member-lists/<int:pk>/withdraw/", group_views.list_withdraw, name="member_list_withdraw"),
     path("renewals/", views.renewal_list, name="renewals"),
     path("claims/", views.claim_list, name="claims"),
     path("claims/<int:pk>/", views.claim_detail, name="claim"),

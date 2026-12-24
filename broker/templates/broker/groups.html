@@ -1,0 +1,5 @@
+{% extends "broker/base.html" %}{% load broker_tags %}{% block title %}Groups{% endblock %}
+{% block body %}<h1>Group health</h1>
+<div class="scroll"><table><thead><tr><th>Employer</th><th>Insurer</th><th class="n">Employees</th><th class="n">People covered</th><th class="n">Cash deposit</th><th class="n">Open lists</th><th>Ends</th><th>Status</th></tr></thead><tbody>
+{% for p in page %}<tr><td><a href="{% url 'group' p.pk %}">{{ p.client }}</a></td><td>{{ p.insurer }}</td><td class="n">{{ p.employees }}</td><td class="n">{{ p.lives }}</td><td class="n{% if p.cd_low %} bad{% endif %}">{{ p.cd_balance|inr }}{% if p.cd_low %} · low{% endif %}</td><td class="n">{{ p.waiting }}</td><td>{{ p.end|date:"j M Y" }}</td><td><span class="tag {{ p.status|tone }}">{{ p.status }}</span></td></tr>
+{% empty %}<tr><td colspan="8" class="muted">No group health policies yet. Record one from a group health lead.</td></tr>{% endfor %}</tbody></table></div>{% include "broker/_pager.html" %}{% endblock %}

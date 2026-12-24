@@ -54,6 +54,20 @@ Claim deadlines (surveyor in 24 hours, survey report in 15 days, decision in 7 d
 
 For a real installation run `python manage.py setup_roles`, then `python manage.py createsuperuser`. Tick "Staff status" for managers so they can open Settings.
 
+## Group health
+
+Open **Groups** and choose an employer.
+
+1. Upload everyone covered at the start of the policy as the opening list, with premium 0. For a renewed policy, use **Copy last year's members**.
+2. Each month, upload HR's joiners and leavers as CSV. Every row is checked, and one bad row stops the whole file. When an employee leaves, their family is added to the list automatically.
+3. Download the file, send it to the insurer, and mark it as sent.
+4. When the insurer replies, tick any declined rows and enter the premium charged. Members, policy premium, expected commission and the employer's cash deposit update together.
+5. Use **Compare with insurer** to find people missing from the insurer's list or still on it by mistake.
+
+File columns: `action` (add or remove), `employee_id`, `name`, `relation`, `date_of_birth`, `effective_on`. Dates are DD/MM/YYYY. The effective date is a joiner's first day or a leaver's last day of cover. Birth date may be blank for leavers.
+
+Only Accounts and Managers can record deposits. Downloads of member data are logged under History.
+
 ## Renewal reminders
 
 Clients who agreed to be contacted and have an email address are written to 60, 30, 15, 7 and 1 days before a policy ends. Reminders stop once the policy is renewed, cancelled, or its renewal is marked lost. Policies shorter than 90 days are skipped.
@@ -74,4 +88,4 @@ The **WhatsApp** button on the Renewals page opens WhatsApp with the message wri
 
 Set `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS` and `DJANGO_CSRF_TRUSTED_ORIGINS`, leave `DJANGO_DEBUG` unset, serve over HTTPS behind a proper web server, and move from SQLite to PostgreSQL with backups. None of this is set up yet.
 
-Not built yet: document uploads, automatic SMS/WhatsApp messages, live insurer quotes, group member lists, GST and TDS on commission, and accounting export.
+Not built yet: document uploads, automatic SMS/WhatsApp messages, live insurer quotes, GST and TDS on commission, and accounting export.

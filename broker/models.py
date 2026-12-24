@@ -17,8 +17,8 @@ def percent_of(amount, rate):
     return (Decimal(amount) * Decimal(rate) / 100).quantize(Decimal("0.01"), ROUND_HALF_UP)
 
 
-def money(**kwargs):
-    return models.DecimalField(max_digits=14, decimal_places=2, **kwargs)
+def money(label=None, **kwargs):
+    return models.DecimalField(label, max_digits=14, decimal_places=2, **kwargs)
 
 
 class Line(models.TextChoices):
@@ -223,6 +223,9 @@ class Policy(models.Model):
     # Copied at issue so later rule changes do not alter old policies.
     commission_rate = models.DecimalField(max_digits=5, decimal_places=2)
     seller_share = models.DecimalField(max_digits=5, decimal_places=2, default=0)
+    cd_alert_below = money(
+        "Warn when deposit falls below", null=True, blank=True, validators=[MinValueValidator(0)]
+    )
     renewed_from = models.OneToOneField(
         "self", on_delete=models.PROTECT, null=True, blank=True, related_name="renewed_by"
     )
@@ -280,12 +283,137 @@ class Policy(models.Model):
         )
         return percent_of(safe, self.seller_share) - paid
 
+    @property
+    def cd_balance(self):
+        """Employer's cash deposit held by the insurer (group policies)."""
+        return self.cash_entries.aggregate(t=Sum("amount"))["t"] or ZERO
+
+    @property
+    def cd_low(self):
+        return self.cd_alert_below is not None and self.cd_balance < self.cd_alert_below
+
     def covers(self, day):
         cancelled = self.cancelled_on
         return self.start <= day <= self.end and not (cancelled and day >= cancelled)
 
     def __str__(self):
         return self.number
+
+
+class Relation(models.TextChoices):
+    SELF = "self", "Employee"
+    SPOUSE = "spouse", "Spouse"
+    CHILD = "child", "Child"
+    PARENT = "parent", "Parent"
+    PARENT_IN_LAW = "parent_in_law", "Parent-in-law"
+
+
+class Person(models.Model):
+    employee_id = models.CharField(max_length=40)
+    name = models.CharField(max_length=200)
+    relation = models.CharField(max_length=20, choices=Relation)
+    date_of_birth = models.DateField()
+
+    class Meta:
+        abstract = True
+
+    @property
+    def key(self):
+        return person_key(self.employee_id, self.relation, self.name)
+
+
+def person_key(employee_id, relation, name):
+    return employee_id.casefold(), relation, " ".join(name.casefold().split())
+
+
+class MemberQuerySet(models.QuerySet):
+    def covered_on(self, day):
+        return self.filter(joined_on__lte=day).filter(
+            models.Q(left_on__isnull=True) | models.Q(left_on__gte=day)
+        )
+
+
+class Member(Person):
+    """One person's period of cover, as confirmed by the insurer."""
+
+    policy = models.ForeignKey(Policy, on_delete=models.PROTECT, related_name="members")
+    joined_on = models.DateField()
+    left_on = models.DateField("Last day of cover", null=True, blank=True)
+    objects = MemberQuerySet.as_manager()
+
+    class Meta:
+        ordering = ["employee_id", "id"]
+
+
+class MemberList(models.Model):
+    """Joiners and leavers sent to the insurer together."""
+
+    class Status(models.TextChoices):
+        DRAFT = "draft", "Not sent yet"
+        SENT = "sent", "With insurer"
+        CONFIRMED = "confirmed", "Confirmed"
+        WITHDRAWN = "withdrawn", "Withdrawn"
+
+    policy = models.ForeignKey(Policy, on_delete=models.PROTECT, related_name="member_lists")
+    status = models.CharField(max_length=10, choices=Status, default=Status.DRAFT)
+    created_at = models.DateTimeField(auto_now_add=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    sent_at = models.DateTimeField(null=True, blank=True)
+    insurer_ref = models.CharField(max_length=60, blank=True)
+    endorsement = models.OneToOneField(
+        "Endorsement", on_delete=models.PROTECT, null=True, blank=True
+    )
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+
+    @property
+    def is_open(self):
+        return self.status in (self.Status.DRAFT, self.Status.SENT)
+
+    def __str__(self):
+        return f"{self.policy} list {self.pk}"
+
+
+class MemberChange(Person):
+    class Action(models.TextChoices):
+        ADD = "add", "Join"
+        REMOVE = "remove", "Leave"
+
+    member_list = models.ForeignKey(MemberList, on_delete=models.CASCADE, related_name="changes")
+    action = models.CharField(max_length=10, choices=Action)
+    # First day of cover for a joiner, last day of cover for a leaver.
+    effective_on = models.DateField()
+    declined = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["id"]
+
+
+class CashEntry(models.Model):
+    """Movement on an employer's cash deposit. Never edited; mistakes get a correction."""
+
+    class Kind(models.TextChoices):
+        DEPOSIT = "deposit", "Deposit"
+        CORRECTION = "correction", "Correction"
+        PREMIUM = "premium", "Joiners and leavers"
+
+    policy = models.ForeignKey(Policy, on_delete=models.PROTECT, related_name="cash_entries")
+    kind = models.CharField(max_length=10, choices=Kind)
+    on = models.DateField("Date", default=timezone.localdate)
+    amount = money(help_text="Use a minus sign to reduce the balance (corrections only).")
+    reference = models.CharField("Bank reference or reason", max_length=200)
+    member_list = models.OneToOneField(MemberList, on_delete=models.PROTECT, null=True, blank=True)
+    recorded_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+
+    class Meta:
+        ordering = ["-on", "-id"]
+
+    def clean(self):
+        if self.amount == 0 or (
+            self.kind == self.Kind.DEPOSIT and self.amount is not None and self.amount < 0
+        ):
+            raise ValidationError({"amount": "Enter an amount above zero."})
 
 
 class Reminder(models.Model):

@@ -7,6 +7,7 @@
 {% if user|is_finance %}<div><dt>Commission outstanding</dt><dd>{{ commission_due|inr }}</dd></div>
 <div><dt>Payouts to approve</dt><dd>{{ payouts_waiting }}</dd></div>{% endif %}
 </dl>
+{% for g in low_groups %}<p class="note error"><a href="{% url 'group' g.pk %}">{{ g.client }}</a>: cash deposit is down to {{ g.cd_balance|inr }}. New joiners may be delayed until the employer tops it up.</p>{% endfor %}
 <div class="cols">
 <section><h2>Renewals <a href="{% url 'renewals' %}">See all</a></h2>
 {% if renewals %}<table><thead><tr><th>Client</th><th>Policy</th><th>Ends</th></tr></thead><tbody>

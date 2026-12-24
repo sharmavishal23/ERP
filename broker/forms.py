@@ -4,11 +4,13 @@ from django import forms
 from django.utils import timezone
 
 from .models import (
+    CashEntry,
     Claim,
     Client,
     Endorsement,
     Lead,
     Line,
+    Policy,
     Quote,
     Seller,
     Statement,
@@ -97,19 +99,58 @@ class ClaimUpdateForm(forms.ModelForm):
                    "documents_submitted_on": DateInput()}
 
 
+class CsvField(forms.FileField):
+    def __init__(self, **kwargs):
+        super().__init__(**{"label": "CSV file", **kwargs})
+
+    def clean(self, data, initial=None):
+        file = super().clean(data, initial)
+        if file.size > 2 * 1024 * 1024:
+            raise forms.ValidationError("The file is larger than 2 MB.")
+        return file
+
+
+class CsvForm(forms.Form):
+    file = CsvField()
+
+
+class ConfirmListForm(forms.Form):
+    insurer_ref = forms.CharField(label="Insurer endorsement number", max_length=60)
+    premium_change = forms.DecimalField(
+        label="Premium charged, without GST", max_digits=14, decimal_places=2,
+        help_text="Use a minus sign for a refund. Enter 0 for the opening list, "
+                  "because the policy premium already covers it.",
+    )
+    gst_rate = forms.DecimalField(label="GST (%)", initial=18, min_value=0, max_value=100,
+                                  max_digits=5, decimal_places=2)
+
+
+class CashForm(forms.ModelForm):
+    class Meta:
+        model = CashEntry
+        fields = ["kind", "on", "amount", "reference"]
+        widgets = {"on": DateInput()}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["kind"].choices = [
+            c for c in CashEntry.Kind.choices if c[0] != CashEntry.Kind.PREMIUM
+        ]
+
+
+class AlertForm(forms.ModelForm):
+    class Meta:
+        model = Policy
+        fields = ["cd_alert_below"]
+
+
 class StatementForm(forms.ModelForm):
-    file = forms.FileField(label="CSV file", help_text="Columns: policy_number, amount")
+    file = CsvField(help_text="Columns: policy_number, amount")
 
     class Meta:
         model = Statement
         fields = ["insurer", "reference", "received_on"]
         widgets = {"received_on": DateInput()}
-
-    def clean_file(self):
-        file = self.cleaned_data["file"]
-        if file.size > 2 * 1024 * 1024:
-            raise forms.ValidationError("The file is larger than 2 MB.")
-        return file
 
 
 class SellerForm(forms.ModelForm):

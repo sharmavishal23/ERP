@@ -9,6 +9,7 @@
 <a href="{% url 'clients' %}"{% if p|slice:":9" == "/clients/" %} aria-current="page"{% endif %}>Clients</a>
 <a href="{% url 'leads' %}"{% if p|slice:":7" == "/leads/" %} aria-current="page"{% endif %}>Leads</a>
 <a href="{% url 'policies' %}"{% if p|slice:":10" == "/policies/" %} aria-current="page"{% endif %}>Policies</a>
+<a href="{% url 'groups' %}"{% if p|slice:":8" == "/groups/" or p|slice:":14" == "/member-lists/" %} aria-current="page"{% endif %}>Groups</a>
 <a href="{% url 'renewals' %}"{% if p|slice:":10" == "/renewals/" %} aria-current="page"{% endif %}>Renewals</a>
 <a href="{% url 'claims' %}"{% if p|slice:":8" == "/claims/" %} aria-current="page"{% endif %}>Claims</a>
 {% if user|is_finance %}
