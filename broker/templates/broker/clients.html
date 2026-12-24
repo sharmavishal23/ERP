@@ -1,0 +1,7 @@
+{% extends "broker/base.html" %}{% block title %}Clients{% endblock %}
+{% block body %}<div class="head"><h1>Clients</h1><a class="button" href="{% url 'client_new' %}">New client</a></div>
+<form class="search"><input type="search" name="q" value="{{ q }}" aria-label="Search clients" placeholder="Name, phone or policy number"><button>Search</button></form>
+<div class="scroll"><table><thead><tr><th>Name</th><th>Phone</th><th>City</th><th>Type</th></tr></thead><tbody>
+{% for c in page %}<tr><td><a href="{% url 'client' c.pk %}">{{ c }}</a></td><td>{{ c.phone }}</td><td>{{ c.city|default:"–" }}</td><td>{{ c.get_kind_display }}</td></tr>
+{% empty %}<tr><td colspan="4" class="muted">No clients found.</td></tr>{% endfor %}</tbody></table></div>
+{% include "broker/_pager.html" %}{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "broker/base.html" %}{% load broker_tags %}{% block title %}Claims{% endblock %}
+{% block body %}<h1>Claims</h1><p class="muted">Most urgent first. New claims are added from the client's policy.</p>
+<div class="scroll"><table><thead><tr><th>Client</th><th>Claim</th><th>Insurer</th><th>Stage</th><th>Insurer must</th><th>By</th><th>Papers pending</th></tr></thead><tbody>
+{% for c in claims %}<tr><td><a href="{% url 'claim' c.pk %}">{{ c.policy.client }}</a></td><td>{{ c }}</td><td>{{ c.policy.insurer }}</td><td><span class="tag {{ c.stage|tone }}">{{ c.get_stage_display }}</span></td><td>{{ c.deadline.0|default:"–" }}</td><td{% if c.overdue %} class="bad"{% endif %}>{{ c.deadline.1|date:"j M, H:i"|default:"–" }}{% if c.overdue %} · late{% endif %}</td><td>{{ c.documents_pending|default:"–" }}</td></tr>
+{% empty %}<tr><td colspan="7" class="muted">No open claims.</td></tr>{% endfor %}</tbody></table></div>
+<h2>Recently closed</h2><div class="scroll"><table><thead><tr><th>Client</th><th>Claim</th><th>Result</th><th class="n">Estimate</th><th class="n">Settled</th></tr></thead><tbody>
+{% for c in closed %}<tr><td><a href="{% url 'claim' c.pk %}">{{ c.policy.client }}</a></td><td>{{ c }}</td><td><span class="tag {{ c.stage|tone }}">{{ c.get_stage_display }}</span></td><td class="n">{{ c.estimate|inr }}</td><td class="n">{{ c.settled_amount|inr }}</td></tr>{% empty %}<tr><td colspan="5" class="muted">None yet.</td></tr>{% endfor %}</tbody></table></div>{% endblock %}

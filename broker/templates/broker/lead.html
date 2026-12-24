@@ -1,0 +1,11 @@
+{% extends "broker/base.html" %}{% load broker_tags %}{% block title %}{{ lead }}{% endblock %}
+{% block body %}<div class="head"><h1>{{ lead }}</h1><span class="tag {{ lead.stage|tone }}">{{ lead.get_stage_display }}</span></div>
+<p><a href="{% url 'client' lead.client_id %}">{{ lead.client }}</a> · {{ lead.client.phone }}{% if lead.seller %} · POSP {{ lead.seller }}{% endif %}</p>
+{% if lead.details %}<p>{{ lead.details|linebreaksbr }}</p>{% endif %}
+{% if lead.lost_reason %}<p class="muted">Lost: {{ lead.lost_reason }}</p>{% endif %}
+<h2>Compare quotes</h2>
+<div class="scroll"><table><thead><tr><th>Insurer</th><th>Product</th><th class="n">Sum insured</th><th class="n">Premium</th><th class="n">GST</th><th class="n">Client pays</th><th>Valid until</th><th></th></tr></thead><tbody>
+{% for q in quotes %}<tr><td>{{ q.insurer }}</td><td>{{ q.product }}{% if q.notes %}<br><small class="muted">{{ q.notes }}</small>{% endif %}</td><td class="n">{{ q.sum_insured|inr }}</td><td class="n">{{ q.net_premium|inr }}</td><td class="n">{{ q.gst|inr }}</td><td class="n"><b>{{ q.total|inr }}</b></td><td{% if q.expired %} class="bad"{% endif %}>{{ q.valid_until|date:"j M" }}{% if q.expired %} · expired{% endif %}</td><td>{% if lead.is_open %}<a href="{% url 'quote_issue' q.pk %}">Record policy</a>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="8" class="muted">No quotes yet.</td></tr>{% endfor %}</tbody></table></div>
+{% if lead.is_open %}<div class="cols"><section><h2>Add a quote</h2><form method="post" class="panel">{% csrf_token %}{{ form.as_div }}<button>Add quote</button></form></section>
+<section><h2>Client not buying?</h2><form method="post" action="{% url 'lead_lost' lead.pk %}" class="panel">{% csrf_token %}<div><label for="reason">Reason</label><input id="reason" name="reason" maxlength="200" required></div><button class="quiet">Mark as lost</button></form></section></div>{% endif %}{% endblock %}

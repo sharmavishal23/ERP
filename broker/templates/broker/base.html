@@ -1,0 +1,27 @@
+{% load static broker_tags %}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}{% endblock %} · Broker desk</title>
+<link rel="stylesheet" href="{% static 'broker/app.css' %}"></head>
+<body>
+<header class="top"><a class="brand" href="{% url 'dashboard' %}">Broker desk</a>
+<nav aria-label="Main">
+{% with p=request.path %}
+<a href="{% url 'clients' %}"{% if p|slice:":9" == "/clients/" %} aria-current="page"{% endif %}>Clients</a>
+<a href="{% url 'leads' %}"{% if p|slice:":7" == "/leads/" %} aria-current="page"{% endif %}>Leads</a>
+<a href="{% url 'policies' %}"{% if p|slice:":10" == "/policies/" %} aria-current="page"{% endif %}>Policies</a>
+<a href="{% url 'renewals' %}"{% if p|slice:":10" == "/renewals/" %} aria-current="page"{% endif %}>Renewals</a>
+<a href="{% url 'claims' %}"{% if p|slice:":8" == "/claims/" %} aria-current="page"{% endif %}>Claims</a>
+{% if user|is_finance %}
+<a href="{% url 'commission' %}"{% if p|slice:":12" == "/commission/" %} aria-current="page"{% endif %}>Commission</a>
+<a href="{% url 'sellers' %}"{% if p|slice:":6" == "/posp/" %} aria-current="page"{% endif %}>POSPs</a>
+<a href="{% url 'history' %}"{% if p == "/history/" %} aria-current="page"{% endif %}>History</a>
+{% endif %}
+{% if user.is_staff %}<a href="{% url 'admin:index' %}">Settings</a>{% endif %}
+{% endwith %}
+</nav>
+<form method="post" action="{% url 'logout' %}" class="who">{% csrf_token %}<span>{{ user.get_username }}</span><button class="link">Sign out</button></form>
+</header>
+<main>
+{% for message in messages %}<p class="note {{ message.tags }}" role="status">{{ message }}</p>{% endfor %}
+{% block body %}{% endblock %}
+</main></body></html>

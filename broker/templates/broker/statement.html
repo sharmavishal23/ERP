@@ -1,0 +1,5 @@
+{% extends "broker/base.html" %}{% load broker_tags %}{% block title %}{{ statement }}{% endblock %}
+{% block body %}<div class="head"><h1>{{ statement }}</h1>{% if has_unknown %}<form method="post">{% csrf_token %}<button>Match missing rows again</button></form>{% endif %}</div>
+<p class="muted">Received {{ statement.received_on|date:"j M Y" }} · total {{ statement.total|inr }}</p>
+<div class="scroll"><table><thead><tr><th>Policy number</th><th>Client</th><th class="n">Amount</th><th>Result</th></tr></thead><tbody>
+{% for l in lines %}<tr><td>{% if l.policy %}<a href="{% url 'policy' l.policy_id %}">{{ l.policy_number }}</a>{% else %}{{ l.policy_number }}{% endif %}</td><td>{{ l.policy.client|default:"–" }}</td><td class="n">{{ l.amount|inr }}</td><td><span class="tag {{ l.result|tone }}">{{ l.get_result_display }}</span></td></tr>{% endfor %}</tbody></table></div>{% endblock %}

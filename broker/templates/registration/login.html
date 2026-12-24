@@ -1,0 +1,6 @@
+{% load static %}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign in</title><link rel="stylesheet" href="{% static 'broker/app.css' %}"></head>
+<body class="login"><main><h1>Broker desk</h1>
+<form method="post" class="panel">{% csrf_token %}{{ form.as_div }}<input type="hidden" name="next" value="{{ next }}">
+<button>Sign in</button></form></main></body></html>

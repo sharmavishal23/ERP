@@ -1,0 +1,10 @@
+{% extends "broker/base.html" %}{% load broker_tags %}{% block title %}{{ client }}{% endblock %}
+{% block body %}<div class="head"><h1>{{ client }}</h1><span><a href="{% url 'client_edit' client.pk %}">Edit</a> <a class="button" href="{% url 'lead_new' %}?client={{ client.pk }}">New lead</a></span></div>
+<p>{{ client.phone }}{% if client.email %} · {{ client.email }}{% endif %}{% if client.city %} · {{ client.city }}{% endif %}</p>
+<p class="muted">{% if client.consent_at %}Agreed to be contacted on {{ client.consent_at|date:"j M Y" }}{% else %}Has not agreed to be contacted for marketing{% endif %}</p>
+<h2>Policies</h2><div class="scroll"><table><thead><tr><th>Number</th><th>Type</th><th>Insurer</th><th>Ends</th><th>Status</th></tr></thead><tbody>
+{% for p in policies %}<tr><td><a href="{% url 'policy' p.pk %}">{{ p }}</a></td><td>{{ p.get_line_display }}</td><td>{{ p.insurer }}</td><td>{{ p.end|date:"j M Y" }}</td><td><span class="tag {{ p.status|tone }}">{{ p.status }}</span></td></tr>{% empty %}<tr><td colspan="5" class="muted">No policies yet.</td></tr>{% endfor %}</tbody></table></div>
+<h2>Leads</h2><div class="scroll"><table><thead><tr><th>Type</th><th>Stage</th><th>Added</th></tr></thead><tbody>
+{% for l in leads %}<tr><td><a href="{% url 'lead' l.pk %}">{{ l.get_line_display }}</a></td><td><span class="tag {{ l.stage|tone }}">{{ l.get_stage_display }}</span></td><td>{{ l.created_at|date:"j M Y" }}</td></tr>{% empty %}<tr><td colspan="3" class="muted">No leads yet.</td></tr>{% endfor %}</tbody></table></div>
+<h2>Claims</h2><div class="scroll"><table><thead><tr><th>Claim</th><th>Policy</th><th>Stage</th></tr></thead><tbody>
+{% for c in claims %}<tr><td><a href="{% url 'claim' c.pk %}">{{ c }}</a></td><td>{{ c.policy }}</td><td><span class="tag {{ c.stage|tone }}">{{ c.get_stage_display }}</span></td></tr>{% empty %}<tr><td colspan="3" class="muted">No claims.</td></tr>{% endfor %}</tbody></table></div>{% endblock %}

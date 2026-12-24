@@ -1,0 +1,7 @@
+{% extends "broker/base.html" %}{% load broker_tags %}{% block title %}{{ claim }}{% endblock %}
+{% block body %}<div class="head"><h1>{{ claim }}</h1><span class="tag {{ claim.stage|tone }}">{{ claim.get_stage_display }}</span></div>
+<p>{{ claim.policy.client }} · {{ claim.policy.client.phone }} · <a href="{% url 'policy' claim.policy_id %}">{{ claim.policy }}</a> · {{ claim.policy.insurer }}</p>
+<p>{{ claim.description|linebreaksbr }}</p>
+<p class="muted">Loss on {{ claim.loss_date|date:"j M Y" }}, reported {{ claim.reported_at|date:"j M Y, H:i" }}</p>
+{% if claim.deadline %}<p class="note{% if claim.overdue %} error{% endif %}">Insurer must: <b>{{ claim.deadline.0 }}</b> by {{ claim.deadline.1|date:"j M Y, H:i" }}{% if claim.overdue %}. This is late, so escalate it to the insurer{% endif %}.</p>{% endif %}
+<h2>Update claim</h2><form method="post" class="panel narrow">{% csrf_token %}{{ form.as_div }}<button>Save</button></form>{% endblock %}

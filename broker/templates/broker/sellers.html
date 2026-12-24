@@ -1,0 +1,11 @@
+{% extends "broker/base.html" %}{% load broker_tags %}{% block title %}POSPs{% endblock %}
+{% block body %}<div class="head"><h1>POSPs</h1><a class="button" href="{% url 'seller_new' %}">New POSP</a></div>
+<p class="muted">A POSP is paid only from commission the insurer has already paid us.</p>
+<div class="scroll"><table><thead><tr><th>Name</th><th>Phone</th><th>Can sell</th><th class="n">Share</th><th class="n">Ready to pay</th><th></th></tr></thead><tbody>
+{% for s in sellers %}{% with due=s.payable %}<tr><td><a href="{% url 'seller_edit' s.pk %}">{{ s }}</a></td><td>{{ s.phone }}</td><td>{% if s.can_sell %}Yes{% elif not s.active %}No, inactive{% else %}No, exam not passed{% endif %}</td><td class="n">{{ s.share }}%</td><td class="n">{{ due|inr }}</td><td>{% if due > 0 %}<form method="post" action="{% url 'payout_action' 'create' s.pk %}">{% csrf_token %}<button class="link">Request payout</button></form>{% endif %}</td></tr>{% endwith %}{% empty %}<tr><td colspan="6" class="muted">No POSPs yet.</td></tr>{% endfor %}</tbody></table></div>
+<h2>Payouts</h2><div class="scroll"><table><thead><tr><th>POSP</th><th class="n">Amount</th><th>Status</th><th>Requested by</th><th>Decided by</th><th></th></tr></thead><tbody>
+{% for p in payouts %}<tr><td>{{ p.seller }}</td><td class="n">{{ p.amount|inr }}</td><td><span class="tag {{ p.status|tone }}">{{ p.get_status_display }}</span></td><td>{{ p.created_by }}</td><td>{{ p.decided_by|default:"–" }}</td><td>
+{% if p.can_decide %}<form method="post" action="{% url 'payout_action' 'approve' p.pk %}">{% csrf_token %}<button>Approve</button> <button class="link" formaction="{% url 'payout_action' 'reject' p.pk %}">Reject</button></form>
+{% elif p.status == "pending" %}<span class="muted">Needs another approver</span>
+{% elif p.status == "approved" %}<form method="post" action="{% url 'payout_action' 'paid' p.pk %}" class="inline">{% csrf_token %}<input name="bank_reference" required maxlength="60" placeholder="Bank reference" aria-label="Bank reference for {{ p.seller }}"><button>Mark paid</button></form>
+{% else %}{{ p.bank_reference }}{% endif %}</td></tr>{% empty %}<tr><td colspan="6" class="muted">No payouts yet.</td></tr>{% endfor %}</tbody></table></div>{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "broker/base.html" %}{% load broker_tags %}{% block title %}Today{% endblock %}
+{% block body %}<div class="head"><h1>Today</h1><a class="button" href="{% url 'lead_new' %}">New lead</a></div>
+<dl class="stats">
+<div><dt>Open leads</dt><dd>{{ open_leads }}</dd></div>
+<div><dt>Renewals due</dt><dd>{{ renewal_count }}</dd></div>
+<div><dt>Open claims</dt><dd>{{ claim_count }}</dd>{% if overdue_count %}<small class="bad">{{ overdue_count }} past insurer deadline</small>{% endif %}</div>
+{% if user|is_finance %}<div><dt>Commission outstanding</dt><dd>{{ commission_due|inr }}</dd></div>
+<div><dt>Payouts to approve</dt><dd>{{ payouts_waiting }}</dd></div>{% endif %}
+</dl>
+<div class="cols">
+<section><h2>Renewals <a href="{% url 'renewals' %}">See all</a></h2>
+{% if renewals %}<table><thead><tr><th>Client</th><th>Policy</th><th>Ends</th></tr></thead><tbody>
+{% for r in renewals %}<tr><td><a href="{% url 'policy' r.policy.pk %}">{{ r.policy.client }}</a></td><td>{{ r.policy.get_line_display }}</td><td{% if r.days < 8 %} class="bad"{% endif %}>{% if r.days < 0 %}Expired {{ r.policy.end|date:"j M" }}{% elif r.days == 0 %}Today{% else %}In {{ r.days }} day{{ r.days|pluralize }}{% endif %}</td></tr>{% endfor %}
+</tbody></table>{% else %}<p class="muted">No policies end in the next 60 days.</p>{% endif %}</section>
+<section><h2>Claims <a href="{% url 'claims' %}">See all</a></h2>
+{% if claims %}<table><thead><tr><th>Client</th><th>Insurer must</th><th>By</th></tr></thead><tbody>
+{% for c in claims %}<tr><td><a href="{% url 'claim' c.pk %}">{{ c.policy.client }}</a></td><td>{{ c.deadline.0|default:"–" }}</td><td{% if c.overdue %} class="bad"{% endif %}>{{ c.deadline.1|date:"j M, H:i"|default:"–" }}{% if c.overdue %} · late{% endif %}</td></tr>{% endfor %}
+</tbody></table>{% else %}<p class="muted">No open claims.</p>{% endif %}</section>
+<section><h2>Follow-ups due</h2>
+{% if follow_ups %}<table><thead><tr><th>Lead</th><th>Owner</th><th>Due</th></tr></thead><tbody>
+{% for l in follow_ups %}<tr><td><a href="{% url 'lead' l.pk %}">{{ l }}</a></td><td>{{ l.owner }}</td><td>{{ l.follow_up_on|date:"j M" }}</td></tr>{% endfor %}
+</tbody></table>{% else %}<p class="muted">Nothing to chase today.</p>{% endif %}</section>
+</div>{% endblock %}

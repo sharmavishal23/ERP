@@ -1,0 +1,6 @@
+{% extends "broker/base.html" %}{% load broker_tags %}{% block title %}Policies{% endblock %}
+{% block body %}<h1>Policies</h1>
+<form class="search"><input type="search" name="q" value="{{ q }}" aria-label="Search policies" placeholder="Policy number or client"><button>Search</button></form>
+<div class="scroll"><table><thead><tr><th>Number</th><th>Client</th><th>Type</th><th>Insurer</th><th class="n">Premium</th><th>Ends</th><th>Status</th></tr></thead><tbody>
+{% for p in page %}<tr><td><a href="{% url 'policy' p.pk %}">{{ p }}</a></td><td>{{ p.client }}</td><td>{{ p.get_line_display }}</td><td>{{ p.insurer }}</td><td class="n">{{ p.current_premium|inr }}</td><td>{{ p.end|date:"j M Y" }}</td><td><span class="tag {{ p.status|tone }}">{{ p.status }}</span></td></tr>
+{% empty %}<tr><td colspan="7" class="muted">No policies found. Policies are recorded from a lead's quote.</td></tr>{% endfor %}</tbody></table></div>{% include "broker/_pager.html" %}{% endblock %}
