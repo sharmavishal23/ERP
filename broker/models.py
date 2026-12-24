@@ -1,3 +1,4 @@
+import uuid
 from datetime import datetime, time, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 
@@ -628,6 +629,63 @@ class PayoutLine(models.Model):
     payout = models.ForeignKey(Payout, on_delete=models.CASCADE, related_name="lines")
     policy = models.ForeignKey(Policy, on_delete=models.PROTECT, related_name="payout_lines")
     amount = money()
+
+
+def document_path(document, filename):
+    """Random name on disk, so nothing about the client shows in file listings."""
+    return f"documents/{timezone.localdate():%Y/%m}/{uuid.uuid4().hex}"
+
+
+class Document(models.Model):
+    class Kind(models.TextChoices):
+        POLICY = "policy", "Policy copy"
+        PROPOSAL = "proposal", "Proposal form"
+        QUOTE = "quote", "Quote"
+        IDENTITY = "identity", "Identity / address proof"
+        VEHICLE = "vehicle", "Vehicle papers / licence"
+        CLAIM_FORM = "claim_form", "Claim form"
+        BILL = "bill", "Bill / estimate"
+        MEDICAL = "medical", "Medical report"
+        SURVEY = "survey", "Survey report"
+        PHOTO = "photo", "Photo"
+        OTHER = "other", "Other"
+
+    OWNERS = ("client", "lead", "policy", "claim")
+
+    client = models.ForeignKey(Client, models.PROTECT, null=True, related_name="documents")
+    lead = models.ForeignKey(Lead, models.PROTECT, null=True, related_name="documents")
+    policy = models.ForeignKey(Policy, models.PROTECT, null=True, related_name="documents")
+    claim = models.ForeignKey(Claim, models.PROTECT, null=True, related_name="documents")
+    kind = models.CharField("Type of document", max_length=20, choices=Kind)
+    name = models.CharField(max_length=150)
+    file = models.FileField(upload_to=document_path)
+    content_type = models.CharField(max_length=100)
+    size = models.PositiveIntegerField()
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+    uploaded_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+
+    class Meta:
+        ordering = ["-uploaded_at", "-id"]
+        constraints = [
+            models.CheckConstraint(
+                name="document_has_one_owner",
+                condition=models.Q(client__isnull=False, lead=None, policy=None, claim=None)
+                | models.Q(client=None, lead__isnull=False, policy=None, claim=None)
+                | models.Q(client=None, lead=None, policy__isnull=False, claim=None)
+                | models.Q(client=None, lead=None, policy=None, claim__isnull=False),
+            )
+        ]
+
+    @property
+    def owner_type(self):
+        return next(name for name in self.OWNERS if getattr(self, f"{name}_id"))
+
+    @property
+    def owner(self):
+        return getattr(self, self.owner_type)
+
+    def __str__(self):
+        return self.name
 
 
 class ApprovalLimit(models.Model):

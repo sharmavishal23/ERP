@@ -3,12 +3,13 @@ from decimal import Decimal
 
 from django.conf import settings
 from django.contrib.auth.models import Group, User
+from django.core.files.base import ContentFile
 from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
 
-from broker import groups, services
+from broker import documents, groups, services
 from broker.models import (
     CashEntry,
     Claim,
@@ -115,4 +116,10 @@ class Command(BaseCommand):
             Quote.objects.create(lead=lead, insurer=insurer, product="Private car package",
                                  sum_insured=720000, net_premium=premium, gst_rate=18,
                                  valid_until=day(10), notes=note)
+        documents.save("claim", Claim.objects.get(insurer_ref="CLM-501"), "claim_form", [
+            (ContentFile(b"%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n"
+                         b"2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n"
+                         b"3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 300 200]>>endobj\n"
+                         b"trailer<</Root 1 0 R>>\n%%EOF", "demo-claim-form.pdf"), "application/pdf"),
+        ], sales)
         self.stdout.write("Demo users: admin, sales, accounts, manager. Password: demo-pass-1")

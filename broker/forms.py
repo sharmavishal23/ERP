@@ -3,10 +3,12 @@ from datetime import timedelta
 from django import forms
 from django.utils import timezone
 
+from . import documents
 from .models import (
     CashEntry,
     Claim,
     Client,
+    Document,
     Endorsement,
     Lead,
     Line,
@@ -108,6 +110,42 @@ class CsvField(forms.FileField):
         if file.size > 2 * 1024 * 1024:
             raise forms.ValidationError("The file is larger than 2 MB.")
         return file
+
+
+class ManyFilesInput(forms.ClearableFileInput):
+    allow_multiple_selected = True
+
+
+class DocumentFilesField(forms.FileField):
+    """Several files -> [(upload, content type)], or an error naming every bad one."""
+
+    widget = ManyFilesInput(attrs={"accept": ",".join(documents.TYPES)})
+
+    def clean(self, data, initial=None):
+        if not data:
+            raise forms.ValidationError(self.error_messages["required"], code="required")
+        if len(data) > documents.MAX_FILES:
+            raise forms.ValidationError(f"Choose up to {documents.MAX_FILES} files at a time.")
+        good, errors = [], []
+        for item in data:
+            try:
+                upload = super().clean(item, initial)
+                good.append((upload, documents.check(upload)))
+            except forms.ValidationError as error:
+                errors.extend(error.messages)
+        if errors:
+            raise forms.ValidationError(errors)
+        return good
+
+
+class DocumentsForm(forms.Form):
+    kind = forms.ChoiceField(
+        label="Type of document", choices=[("", "Choose…"), *Document.Kind.choices]
+    )
+    files = DocumentFilesField(
+        help_text=f"PDF, JPG, PNG, Word or Excel. Up to {documents.MAX_FILES} files, "
+                  f"{documents.MAX_MB} MB each.",
+    )
 
 
 class CsvForm(forms.Form):

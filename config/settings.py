@@ -120,6 +120,10 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
+# Client documents. Deliberately no MEDIA_URL: files are only served to signed-in staff.
+MEDIA_ROOT = os.environ.get("DJANGO_MEDIA_ROOT", BASE_DIR / "private_files")
+FILE_UPLOAD_PERMISSIONS = 0o600
+
 # Shown to clients in renewal reminders.
 BROKERAGE_NAME = os.environ.get("BROKERAGE_NAME", "Demo Brokers" if DEBUG else "")
 BROKERAGE_PHONE = os.environ.get("BROKERAGE_PHONE", "")

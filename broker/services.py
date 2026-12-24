@@ -33,6 +33,10 @@ def is_finance(user):
     return user.is_superuser or user.groups.filter(name__in=FINANCE_ROLES).exists()
 
 
+def is_manager(user):
+    return user.is_superuser or user.groups.filter(name="Manager").exists()
+
+
 def approval_limit(user):
     """Largest payout this user may approve; None means unlimited."""
     if user.is_superuser:

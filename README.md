@@ -54,6 +54,14 @@ Claim deadlines (surveyor in 24 hours, survey report in 15 days, decision in 7 d
 
 For a real installation run `python manage.py setup_roles`, then `python manage.py createsuperuser`. Tick "Staff status" for managers so they can open Settings.
 
+## Documents
+
+Files can be attached to clients, leads, policies and claims. A client's page shows all of them together. PDF, JPG, PNG, Word and Excel files are accepted, up to 10 MB each. The contents are checked, so a renamed program or a file with macros is refused. Files are not scanned for viruses.
+
+Files are kept in `private_files/` (change it with `DJANGO_MEDIA_ROOT`) and can only be opened by signed-in staff. **Never let the web server serve this folder directly, and include it in backups along with the database.** Files are not encrypted by the tool, so use an encrypted disk.
+
+Only managers and admins can delete a document. Deleting is permanent. Adding, opening and deleting are logged under History.
+
 ## Group health
 
 Open **Groups** and choose an employer.
@@ -88,4 +96,4 @@ The **WhatsApp** button on the Renewals page opens WhatsApp with the message wri
 
 Set `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS` and `DJANGO_CSRF_TRUSTED_ORIGINS`, leave `DJANGO_DEBUG` unset, serve over HTTPS behind a proper web server, and move from SQLite to PostgreSQL with backups. None of this is set up yet.
 
-Not built yet: document uploads, automatic SMS/WhatsApp messages, live insurer quotes, GST and TDS on commission, and accounting export.
+Not built yet: automatic SMS/WhatsApp messages, live insurer quotes, GST and TDS on commission, and accounting export.

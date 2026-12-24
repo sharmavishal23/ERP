@@ -2,10 +2,11 @@ from decimal import ROUND_HALF_UP, Decimal
 
 from django import template
 
-from broker.services import is_finance
+from broker.services import is_finance, is_manager
 
 register = template.Library()
 register.filter("is_finance", is_finance)
+register.filter("is_manager", is_manager)
 
 
 @register.filter

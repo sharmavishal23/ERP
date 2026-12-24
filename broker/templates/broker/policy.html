@@ -20,6 +20,7 @@
 {% for m in sent %}<tr><td>{{ m.at|date:"j M Y, H:i" }}</td><td>{{ m }}</td><td>{% if m.days_before %}{{ m.days_before }}-day reminder{% else %}–{% endif %}</td><td>{{ m.error|default:"–" }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}{% endwith %}
 <h2>Claims</h2><div class="scroll"><table><thead><tr><th>Claim</th><th>Loss date</th><th>Stage</th></tr></thead><tbody>
 {% for c in policy.claims.all %}<tr><td><a href="{% url 'claim' c.pk %}">{{ c }}</a></td><td>{{ c.loss_date|date:"j M Y" }}</td><td><span class="tag {{ c.stage|tone }}">{{ c.get_stage_display }}</span></td></tr>{% empty %}<tr><td colspan="3" class="muted">No claims.</td></tr>{% endfor %}</tbody></table></div>
+{% include "broker/_documents.html" with owner_type="policy" owner_id=policy.pk documents=policy.documents.all %}
 {% if user|is_finance %}<h2>Commission</h2>
 <dl class="stats"><div><dt>Expected ({{ policy.commission_rate }}%)</dt><dd>{{ policy.commission_expected|inr }}</dd></div><div><dt>Received</dt><dd>{{ policy.commission_received|inr }}</dd></div><div><dt>Difference</dt><dd>{{ policy.commission_gap|inr }}</dd></div></dl>
 {% if lines %}<div class="scroll"><table><thead><tr><th>Statement</th><th class="n">Amount</th><th>Result</th></tr></thead><tbody>{% for l in lines %}<tr><td><a href="{% url 'statement' l.statement_id %}">{{ l.statement.reference }}</a></td><td class="n">{{ l.amount|inr }}</td><td><span class="tag {{ l.result|tone }}">{{ l.get_result_display }}</span></td></tr>{% endfor %}</tbody></table></div>{% endif %}{% endif %}{% endblock %}

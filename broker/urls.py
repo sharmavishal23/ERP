@@ -1,6 +1,6 @@
 from django.urls import path, re_path
 
-from . import group_views, views
+from . import document_views, group_views, views
 
 urlpatterns = [
     path("", views.dashboard, name="dashboard"),
@@ -19,6 +19,9 @@ urlpatterns = [
     path("policies/<int:pk>/renew/", views.renewal_start, name="renewal_start"),
     path("policies/<int:pk>/whatsapp/", views.renewal_whatsapp, name="renewal_whatsapp"),
     path("policies/<int:pk>/claim/", views.claim_new, name="claim_new"),
+    path("documents/add/<str:owner_type>/<int:pk>/", document_views.add, name="document_add"),
+    path("documents/<int:pk>/", document_views.open_document, name="document"),
+    path("documents/<int:pk>/delete/", document_views.delete, name="document_delete"),
     path("groups/", group_views.group_list, name="groups"),
     path("groups/sample.csv", group_views.sample, name="group_sample"),
     path("groups/<int:pk>/", group_views.group_detail, name="group"),

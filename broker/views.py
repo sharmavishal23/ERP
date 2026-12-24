@@ -9,7 +9,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from . import forms, reminders, services
+from . import documents, forms, reminders, services
 from .models import (
     ZERO,
     AuditEvent,
@@ -101,6 +101,7 @@ def client_detail(request, pk):
     client = get_object_or_404(Client, pk=pk)
     return render(request, "broker/client.html", {
         "client": client,
+        "documents": documents.for_client(client),
         "policies": client.policies.select_related("insurer"),
         "leads": client.leads.all(),
         "claims": Claim.objects.filter(policy__client=client).select_related("policy"),
