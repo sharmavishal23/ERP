@@ -9,7 +9,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from . import forms, services
+from . import forms, reminders, services
 from .models import (
     ZERO,
     AuditEvent,
@@ -20,6 +20,7 @@ from .models import (
     Payout,
     Policy,
     Quote,
+    Reminder,
     Seller,
     Statement,
     StatementLine,
@@ -44,28 +45,6 @@ def form_page(request, form, title, back, **extra):
     return render(request, "broker/form.html", {"form": form, "title": title, "back": back, **extra})
 
 
-def renewals_due():
-    today = timezone.localdate()
-    policies = (
-        Policy.objects.filter(
-            end__range=(today - timedelta(days=30), today + timedelta(days=60)),
-            renewed_by__isnull=True,
-        )
-        .exclude(endorsements__kind=Endorsement.Kind.CANCEL)
-        .select_related("client", "insurer", "seller")
-        .prefetch_related("renewal_leads")
-        .order_by("end")
-    )
-    rows = []
-    for policy in policies:
-        leads = list(policy.renewal_leads.all())
-        if any(lead.stage == Lead.Stage.LOST for lead in leads):
-            continue
-        rows.append({"policy": policy, "days": (policy.end - today).days,
-                     "lead": leads[0] if leads else None})
-    return rows
-
-
 def open_claims():
     claims = Claim.objects.exclude(
         stage__in=[Claim.Stage.SETTLED, Claim.Stage.REJECTED]
@@ -76,7 +55,7 @@ def open_claims():
 def dashboard(request):
     today = timezone.localdate()
     claims = open_claims()
-    renewals = renewals_due()
+    renewals = reminders.renewals_due()
     context = {
         "renewals": renewals[:6], "renewal_count": len(renewals),
         "claims": claims[:6], "claim_count": len(claims),
@@ -233,7 +212,24 @@ def endorse(request, pk):
 
 
 def renewal_list(request):
-    return render(request, "broker/renewals.html", {"rows": renewals_due()})
+    rows = reminders.renewals_due()
+    for row in rows:
+        sent = list(row["policy"].reminders.all())
+        row["last"] = sent[0] if sent else None
+        row["blocked"] = reminders.email_blocked(row["policy"])
+        row["whatsapp"] = reminders.can_whatsapp(row["policy"])
+    return render(request, "broker/renewals.html", {"rows": rows, "days": reminders.MILESTONES})
+
+
+@require_POST
+def renewal_whatsapp(request, pk):
+    policy = get_object_or_404(Policy.objects.select_related("client", "insurer"), pk=pk)
+    if not reminders.can_whatsapp(policy):
+        messages.error(request, "This client cannot be messaged on WhatsApp.")
+        return redirect("renewals")
+    policy.reminders.create(channel=Reminder.Channel.WHATSAPP, status=Reminder.Status.OPENED)
+    services.audit(request.user, "WhatsApp reminder opened", policy)
+    return redirect(reminders.whatsapp_link(policy))
 
 
 @require_POST

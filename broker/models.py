@@ -288,6 +288,40 @@ class Policy(models.Model):
         return self.number
 
 
+class Reminder(models.Model):
+    """One renewal message to a client."""
+
+    class Channel(models.TextChoices):
+        EMAIL = "email", "Email"
+        WHATSAPP = "whatsapp", "WhatsApp"
+
+    class Status(models.TextChoices):
+        SENDING = "sending", "not confirmed"  # stays here only if the program stopped mid-send
+        SENT = "sent", "sent"
+        FAILED = "failed", "failed"
+        OPENED = "opened", "opened by staff"  # WhatsApp does not tell us if it was sent
+
+    policy = models.ForeignKey(Policy, on_delete=models.CASCADE, related_name="reminders")
+    channel = models.CharField(max_length=10, choices=Channel)
+    days_before = models.PositiveSmallIntegerField(null=True, blank=True)
+    status = models.CharField(max_length=10, choices=Status)
+    error = models.CharField(max_length=200, blank=True)
+    at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-at", "-id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["policy", "days_before"],
+                condition=models.Q(channel="email"),
+                name="one_email_per_milestone",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.get_channel_display()} {self.get_status_display()}"
+
+
 class Endorsement(models.Model):
     class Kind(models.TextChoices):
         CHANGE = "change", "Change"

@@ -17,6 +17,7 @@ urlpatterns = [
     path("policies/<int:pk>/", views.policy_detail, name="policy"),
     path("policies/<int:pk>/change/", views.endorse, name="endorse"),
     path("policies/<int:pk>/renew/", views.renewal_start, name="renewal_start"),
+    path("policies/<int:pk>/whatsapp/", views.renewal_whatsapp, name="renewal_whatsapp"),
     path("policies/<int:pk>/claim/", views.claim_new, name="claim_new"),
     path("renewals/", views.renewal_list, name="renewals"),
     path("claims/", views.claim_list, name="claims"),

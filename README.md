@@ -54,8 +54,24 @@ Claim deadlines (surveyor in 24 hours, survey report in 15 days, decision in 7 d
 
 For a real installation run `python manage.py setup_roles`, then `python manage.py createsuperuser`. Tick "Staff status" for managers so they can open Settings.
 
+## Renewal reminders
+
+Clients who agreed to be contacted and have an email address are written to 60, 30, 15, 7 and 1 days before a policy ends. Reminders stop once the policy is renewed, cancelled, or its renewal is marked lost. Policies shorter than 90 days are skipped.
+
+Nothing is sent until this command runs, so schedule it once a day. It never sends the same reminder twice, retries failed ones, and sends only the latest if days were missed.
+
+```bash
+python manage.py send_renewal_reminders
+```
+
+Add `--dry-run` to list who would be emailed. In development, emails are printed to the terminal. For real sending set `BROKERAGE_NAME`, `BROKERAGE_PHONE`, `EMAIL_HOST`, `EMAIL_PORT` (587), `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` and `EMAIL_FROM`.
+
+`EMAIL_FROM` must be a mailbox someone reads: clients reply there to renew or to opt out. When a client replies STOP, edit the client and untick the contact consent box.
+
+The **WhatsApp** button on the Renewals page opens WhatsApp with the message written; a person presses send. The tool records that it was opened, not that it was sent.
+
 ## Before real use
 
 Set `DJANGO_SECRET_KEY`, `DJANGO_ALLOWED_HOSTS` and `DJANGO_CSRF_TRUSTED_ORIGINS`, leave `DJANGO_DEBUG` unset, serve over HTTPS behind a proper web server, and move from SQLite to PostgreSQL with backups. None of this is set up yet.
 
-Not built yet: document uploads, reminders by SMS/WhatsApp/email, live insurer quotes, group member lists, GST and TDS on commission, and accounting export.
+Not built yet: document uploads, automatic SMS/WhatsApp messages, live insurer quotes, group member lists, GST and TDS on commission, and accounting export.

@@ -53,7 +53,8 @@ class Command(BaseCommand):
 
         def policy(name, kind, line, insurer, number, si, premium, start, seller=None):
             client = Client.objects.create(name=name, kind=kind, phone="00000 00000",
-                                           city="Pune", contact_consent=True)
+                                           city="Pune", contact_consent=kind == "company" or line == Line.MOTOR,
+                                           email=f"client{number[-4:]}@example.com")
             lead = Lead.objects.create(client=client, line=line, owner=sales, seller=seller)
             quote = Quote.objects.create(lead=lead, insurer=insurer, product="Standard cover",
                                          sum_insured=si, net_premium=premium,

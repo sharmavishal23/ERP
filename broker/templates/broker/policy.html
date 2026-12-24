@@ -15,6 +15,8 @@
 </dl>
 <h2>Changes</h2><div class="scroll"><table><thead><tr><th>Effective</th><th>Type</th><th>Description</th><th class="n">Premium change</th><th>Recorded</th></tr></thead><tbody>
 {% for e in policy.endorsements.all %}<tr><td>{{ e.effective_on|date:"j M Y" }}</td><td>{{ e.get_kind_display }}</td><td>{{ e.description }}</td><td class="n">{{ e.premium_change|inr }}</td><td>{{ e.recorded_at|date:"j M Y, H:i" }} by {{ e.recorded_by }}</td></tr>{% empty %}<tr><td colspan="5" class="muted">No changes since issue.</td></tr>{% endfor %}</tbody></table></div>
+{% with sent=policy.reminders.all %}{% if sent %}<h2>Renewal reminders</h2><div class="scroll"><table><thead><tr><th>When</th><th>Message</th><th>Timing</th><th>Problem</th></tr></thead><tbody>
+{% for m in sent %}<tr><td>{{ m.at|date:"j M Y, H:i" }}</td><td>{{ m }}</td><td>{% if m.days_before %}{{ m.days_before }}-day reminder{% else %}–{% endif %}</td><td>{{ m.error|default:"–" }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}{% endwith %}
 <h2>Claims</h2><div class="scroll"><table><thead><tr><th>Claim</th><th>Loss date</th><th>Stage</th></tr></thead><tbody>
 {% for c in policy.claims.all %}<tr><td><a href="{% url 'claim' c.pk %}">{{ c }}</a></td><td>{{ c.loss_date|date:"j M Y" }}</td><td><span class="tag {{ c.stage|tone }}">{{ c.get_stage_display }}</span></td></tr>{% empty %}<tr><td colspan="3" class="muted">No claims.</td></tr>{% endfor %}</tbody></table></div>
 {% if user|is_finance %}<h2>Commission</h2>

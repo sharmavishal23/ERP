@@ -1,6 +1,8 @@
 {% extends "broker/base.html" %}{% load broker_tags %}{% block title %}Renewals{% endblock %}
-{% block body %}<h1>Renewals</h1><p class="muted">Policies ending in the next 60 days, or ended in the last 30 and not yet renewed.</p>
-<div class="scroll"><table><thead><tr><th>Ends</th><th>Client</th><th>Phone</th><th>Policy</th><th>Type</th><th class="n">Premium</th><th></th></tr></thead><tbody>
+{% block body %}<h1>Renewals</h1><p class="muted">Policies ending in the next 60 days, or ended in the last 30 and not yet renewed. Clients who agreed to be contacted are emailed {{ days|join:", " }} days before the end date.</p>
+<div class="scroll"><table><thead><tr><th>Ends</th><th>Client</th><th>Phone</th><th>Policy</th><th>Type</th><th class="n">Premium</th><th>Last reminder</th><th></th></tr></thead><tbody>
 {% for r in rows %}<tr><td{% if r.days < 8 %} class="bad"{% endif %}>{{ r.policy.end|date:"j M Y" }}{% if r.days < 0 %} · expired{% endif %}</td><td>{{ r.policy.client }}</td><td>{{ r.policy.client.phone }}</td><td><a href="{% url 'policy' r.policy.pk %}">{{ r.policy }}</a></td><td>{{ r.policy.get_line_display }}</td><td class="n">{{ r.policy.current_premium|inr }}</td>
+<td>{% if r.last %}<span{% if r.last.status == "failed" or r.last.status == "sending" %} class="bad"{% endif %}>{{ r.last }}, {{ r.last.at|date:"j M" }}</span>{% elif not r.blocked %}<span class="muted">None yet</span>{% endif %}{% if r.blocked %}{% if r.last %}<br>{% endif %}<small class="muted">No emails: {{ r.blocked }}</small>{% endif %}
+{% if r.whatsapp %}<form method="post" action="{% url 'renewal_whatsapp' r.policy.pk %}" target="_blank">{% csrf_token %}<button class="link">WhatsApp</button></form>{% endif %}</td>
 <td>{% if r.lead %}<a href="{% url 'lead' r.lead.pk %}">Open lead</a>{% else %}<form method="post" action="{% url 'renewal_start' r.policy.pk %}">{% csrf_token %}<button class="link">Start renewal</button></form>{% endif %}</td></tr>
-{% empty %}<tr><td colspan="7" class="muted">Nothing is due.</td></tr>{% endfor %}</tbody></table></div>{% endblock %}
+{% empty %}<tr><td colspan="8" class="muted">Nothing is due.</td></tr>{% endfor %}</tbody></table></div>{% endblock %}
